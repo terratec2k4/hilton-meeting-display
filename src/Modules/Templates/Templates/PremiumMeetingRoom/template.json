@@ -1,0 +1,5 @@
+{
+"name":"Hilton Premium Meeting Room",
+"states":["event_active","room_free"],
+"orientations":["horizontal","vertical"]
+}

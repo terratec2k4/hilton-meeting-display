@@ -1,19 +1,21 @@
 <?php
-namespace HMD\Core;
-defined('ABSPATH')||exit;
-class Application{
-    public function boot():void{
-        if(is_admin()){
-            add_action('admin_menu', function(){
-                add_menu_page(
-                    'Meeting Display',
-                    'Meeting Display',
-                    'manage_options',
-                    'hmd-dashboard',
-                    function(){ echo '<div class="wrap"><h1>Hilton Meeting Display RC3 Alpha</h1><p>Foundation instalada correctamente.</p></div>';},
-                    'dashicons-calendar-alt'
-                );
-            });
-        }
-    }
-}
+/*
+Plugin Name: HMDisplay
+Version: 0.9.41.0
+*/
+defined('ABSPATH') || exit;
+
+define('HMD_VERSION', '0.9.41.0');
+add_action('send_headers', static function (): void {
+    if (empty($_GET['hmd_preview']) || !is_user_logged_in() || !current_user_can('manage_options')) return;
+    header_remove('X-Frame-Options');
+});
+
+define('HMD_PLUGIN_FILE', __FILE__);
+
+require_once __DIR__ . '/src/Core/Autoloader.php';
+HMD\Core\Autoloader::register();
+
+HMD\Core\Bootstrap::init();
+
+register_activation_hook(__FILE__, function(){ \HMD\Modules\Renderer\PublicRenderer::rewrite(); flush_rewrite_rules(); });
