@@ -160,7 +160,7 @@ function show(){
     timer=setTimeout(show,slide.duration*1000);
 }
 show();
-})();</script></script></body></html>';
+})();</script></body></html>';
     }
 
     private static function statePage(string $title,string $message,string $uid='',int $meetingId=0): void {

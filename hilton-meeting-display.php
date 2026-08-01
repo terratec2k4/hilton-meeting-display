@@ -1,11 +1,11 @@
 <?php
 /*
 Plugin Name: HMDisplay
-Version: 0.9.41.0
+Version: 0.9.42.3
 */
 defined('ABSPATH') || exit;
 
-define('HMD_VERSION', '0.9.41.0');
+define('HMD_VERSION', '0.9.42.3');
 add_action('send_headers', static function (): void {
     if (empty($_GET['hmd_preview']) || !is_user_logged_in() || !current_user_can('manage_options')) return;
     header_remove('X-Frame-Options');

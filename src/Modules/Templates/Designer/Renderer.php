@@ -14,6 +14,7 @@ final class Renderer {
             esc_attr(($p['fontFamily']??'hilton_sans')==='hilton_serif'?"'Hilton Serif', Georgia, serif":"'Hilton Sans', Arial, sans-serif"),esc_attr($p['fontWeight']??'400'),esc_attr($p['fontStyle']??'normal'),esc_attr($p['textTransform']??'none'),
             max(.7,min(2.5,((int)($p['lineHeight']??110))/100)),(int)($p['letterSpacing']??0),max(0,min(1,((int)($p['textOpacity']??100))/100)),
             max(0,(int)($p['textBorderWidth']??0)),esc_attr($p['textBorderColor']??'#FFFFFF'),!empty($p['hidden'])?'display:none;':'');
+        if($type==='meeting_directory')$style.='--hmd-dir-logo:'.max(40,min(400,(int)($p['directoryLogoSize']??120))).'px;--hmd-dir-name:'.max(16,min(160,(int)($p['directoryNameSize']??52))).'px;--hmd-dir-room:'.max(16,min(120,(int)($p['directoryRoomSize']??38))).'px;--hmd-dir-time:'.max(16,min(120,(int)($p['directoryScheduleSize']??38))).'px;--hmd-dir-row:'.max(60,min(300,(int)($p['directoryRowHeight']??130))).'px;--hmd-dir-row-gap:'.max(0,min(100,(int)($p['directoryRowGap']??18))).'px;--hmd-dir-col-gap:'.max(0,min(100,(int)($p['directoryColumnGap']??24))).'px;--hmd-dir-color:'.esc_attr($p['directoryTextColor']??'#FFFFFF').';--hmd-dir-separator:'.esc_attr($p['directorySeparatorColor']??'#686B8C').';';
         $attrs=' class="hmd-render-component hmd-render-'.esc_attr($type).'" style="'.esc_attr($style).'" data-type="'.esc_attr($type).'"';
         if($type==='shape'){
             $kind=in_array(($p['shapeKind']??'rectangle'),['rectangle','rounded','ellipse','line'],true)?$p['shapeKind']:'rectangle';
