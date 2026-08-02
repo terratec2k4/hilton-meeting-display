@@ -1,0 +1,158 @@
+Listado de rutas de carpetas
+El número de serie del volumen es 00000095 F473:B141
+C:.
+¦   CHANGELOG.md
+¦   hilton-meeting-display.php
+¦   README.md
+¦   repository-tree.txt
+¦   repository-tree.txt.txt
+¦   ROADMAP.md
+¦   
++---assets
+¦   +---fonts
+¦           HiltonSans-Regular.ttf
+¦           HiltonSerif-Regular.ttf
+¦           
++---src
+    +---Admin
+    ¦       admin-ui.css
+    ¦       Admin.php
+    ¦       
+    +---Core
+    ¦   ¦   Autoloader.php
+    ¦   ¦   Bootstrap.php
+    ¦   ¦   ModuleManager.php
+    ¦   ¦   
+    ¦   +---Contracts
+    ¦   ¦       EntityInterface.php
+    ¦   ¦       GeneratorInterface.php
+    ¦   ¦       MigrationInterface.php
+    ¦   ¦       ModuleInterface.php
+    ¦   ¦       RepositoryInterface.php
+    ¦   ¦       ResolverInterface.php
+    ¦   ¦       ServiceInterface.php
+    ¦   ¦       
+    ¦   +---Database
+    ¦   ¦       BaseRepository.php
+    ¦   ¦       Connection.php
+    ¦   ¦       DatabaseException.php
+    ¦   ¦       Migration.php
+    ¦   ¦       QueryResult.php
+    ¦   ¦       
+    ¦   +---Entity
+    ¦   ¦       BaseEntity.php
+    ¦   ¦       
+    ¦   +---Exceptions
+    ¦   ¦       MigrationException.php
+    ¦   ¦       RepositoryException.php
+    ¦   ¦       
+    ¦   +---Support
+    ¦           TokenGenerator.php
+    ¦           UuidGenerator.php
+    ¦           
+    +---Modules
+        +---Assignments
+        ¦       AssignmentAdmin.php
+        ¦       AssignmentMigration.php
+        ¦       AssignmentRepository.php
+        ¦       Module.php
+        ¦       
+        +---Displays
+        ¦       DisplayAdmin.php
+        ¦       DisplayForm.php
+        ¦       DisplayGroupService.php
+        ¦       DisplayMigration.php
+        ¦       DisplayRepository.php
+        ¦       DisplayService.php
+        ¦       Module.php
+        ¦       TemplateScheduleService.php
+        ¦       TotemPresetService.php
+        ¦       TotemProfileService.php
+        ¦       
+        +---Galleries
+        ¦   ¦   GalleryActions.php
+        ¦   ¦   GalleryAdmin.php
+        ¦   ¦   GalleryRepository.php
+        ¦   ¦   GalleryService.php
+        ¦   ¦   Module.php
+        ¦   ¦   
+        ¦   +---Assets
+        ¦   ¦       admin.css
+        ¦   ¦       admin.js
+        ¦   ¦       
+        ¦   +---Views
+        ¦           edit.php
+        ¦           list.php
+        ¦           
+        +---Meetings
+        ¦       MeetingAdmin.php
+        ¦       MeetingMigration.php
+        ¦       MeetingRepository.php
+        ¦       Module.php
+        ¦       
+        +---Renderer
+        ¦       Module.php
+        ¦       PublicRenderer.php
+        ¦       
+        +---Rooms
+        ¦       Module.php
+        ¦       RoomAdmin.php
+        ¦       RoomRepository.php
+        ¦       RoomService.php
+        ¦       RoomTable.php
+        ¦       
+        +---Templates
+        ¦   ¦   Module.php
+        ¦   ¦   TemplateActions.php
+        ¦   ¦   TemplateAdmin.php
+        ¦   ¦   TemplateForm.php
+        ¦   ¦   TemplateRepository.php
+        ¦   ¦   TemplateSecurity.php
+        ¦   ¦   TemplateService.php
+        ¦   ¦   TemplateTable.php
+        ¦   ¦   
+        ¦   +---Assets
+        ¦   ¦       admin.css
+        ¦   ¦       preview.js
+        ¦   ¦       
+        ¦   +---Designer
+        ¦   ¦   ¦   Canvas.php
+        ¦   ¦   ¦   ComponentManager.php
+        ¦   ¦   ¦   Designer.php
+        ¦   ¦   ¦   DesignerRenderer.php
+        ¦   ¦   ¦   Editor.php
+        ¦   ¦   ¦   Layout.php
+        ¦   ¦   ¦   LayoutLoader.php
+        ¦   ¦   ¦   Renderer.php
+        ¦   ¦   ¦   
+        ¦   ¦   +---Assets
+        ¦   ¦   ¦       designer.css
+        ¦   ¦   ¦       designer.js
+        ¦   ¦   ¦       
+        ¦   ¦   +---Components
+        ¦   ¦           Clock.php
+        ¦   ¦           Component.php
+        ¦   ¦           Image.php
+        ¦   ¦           Logo.php
+        ¦   ¦           Text.php
+        ¦   ¦           
+        ¦   +---Templates
+        ¦   ¦   +---PremiumMeetingRoom
+        ¦   ¦           template.json
+        ¦   ¦           
+        ¦   +---Themes
+        ¦   ¦   +---Hilton
+        ¦   ¦           components.css
+        ¦   ¦           style.css
+        ¦   ¦           theme.json
+        ¦   ¦           
+        ¦   +---Views
+        ¦           designer.php
+        ¦           edit.php
+        ¦           list.php
+        ¦           preview.php
+        ¦           
+        +---Weather
+                Module.php
+                WeatherService.php
+                
