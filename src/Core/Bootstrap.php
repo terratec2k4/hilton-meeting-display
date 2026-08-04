@@ -1,18 +1,30 @@
 <?php
+
 namespace HMD\Core;
 
-class Bootstrap {
+defined('ABSPATH') || exit;
 
-    public static function init() {
+final class Bootstrap
+{
+    public static function init(): void
+    {
+        Configuration::init();
+
+        Container::set('config', Configuration::class);
+        Container::set('logger', Logger::class);
+        Container::set('registry', ModuleRegistry::class);
+
         self::load();
     }
 
-    public static function load() {
-
+    private static function load(): void
+    {
         if (class_exists('HMD\\Admin\\Admin')) {
             \HMD\Admin\Admin::register();
         }
 
         ModuleManager::register();
+
+        Logger::debug('Bootstrap initialized');
     }
 }

@@ -18,4 +18,16 @@ HMD\Core\Autoloader::register();
 
 HMD\Core\Bootstrap::init();
 
-register_activation_hook(__FILE__, function(){ \HMD\Modules\Renderer\PublicRenderer::rewrite(); flush_rewrite_rules(); });
+register_activation_hook(__FILE__, function () {
+    \HMD\Modules\Renderer\PublicRenderer::rewrite();
+
+    if (class_exists(\HMD\Modules\SmartQR\Routes::class)) {
+        \HMD\Modules\SmartQR\Routes::rewriteRules();
+    }
+
+    flush_rewrite_rules();
+});
+
+register_deactivation_hook(__FILE__, function () {
+    flush_rewrite_rules();
+});

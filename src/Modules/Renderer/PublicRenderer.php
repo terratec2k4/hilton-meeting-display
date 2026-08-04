@@ -24,7 +24,15 @@ final class PublicRenderer {
         if(!$display||($display['status']??'active')!=='active') wp_send_json(['ok'=>false],404);
         if(($display['display_type']??'room')==='totem'){ $rr=class_exists('\\HMD\\Modules\\Displays\\TemplateScheduleService')?\HMD\Modules\Displays\TemplateScheduleService::resolve($display):['template_id'=>(string)($display['template_id']??'')]; wp_send_json(['ok'=>true,'meeting_id'=>0,'template_id'=>(string)$rr['template_id'],'totem'=>true]); }
         $meeting=\HMD\Modules\Meetings\MeetingRepository::activeForDisplay((int)$display['id']);
-        wp_send_json(['ok'=>true,'meeting_id'=>$meeting?(int)$meeting['id']:0,'template_id'=>$meeting?(string)$meeting['template_id']:'','checked_at'=>\HMD\Modules\Meetings\MeetingRepository::hotelNow()]);
+        $state=[
+            'ok'=>true,
+            'meeting_id'=>$meeting?(int)$meeting['id']:0,
+            'template_id'=>$meeting?(string)$meeting['template_id']:'',
+            'checked_at'=>\HMD\Modules\Meetings\MeetingRepository::hotelNow(),
+        ];
+        /** Hook para futuras optimizaciones (cache, profiler, DisplayStateService). */
+        $state=apply_filters('hmd/display_state_response',$state,$display,$meeting);
+        wp_send_json($state);
     }
 
 

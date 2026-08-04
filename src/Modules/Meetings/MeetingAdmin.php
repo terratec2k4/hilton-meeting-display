@@ -1,8 +1,9 @@
 <?php
 namespace HMD\Modules\Meetings;
+use HMD\Modules\Meetings\Application\MeetingService;
 defined('ABSPATH')||exit;
 final class MeetingAdmin {
- public static function register():void{add_action('admin_menu',[self::class,'menu']);add_action('admin_post_hmd_meeting_save',[self::class,'save']);add_action('admin_post_hmd_meeting_delete',[self::class,'delete']);add_action('admin_post_hmd_meeting_clone',[self::class,'cloneMeeting']);add_action('admin_post_hmd_meeting_bulk_clone',[self::class,'bulkClone']);add_action('admin_post_hmd_meeting_bulk_delete',[self::class,'bulkDelete']);add_action('admin_enqueue_scripts',[self::class,'assets']);}
+ public static function register():void{add_action('admin_menu',[self::class,'menu']);add_action('admin_post_hmd_meeting_save',[self::class,'save']);add_action('admin_post_hmd_meeting_delete',[self::class,'delete']);add_action('admin_post_hmd_meeting_clone',[self::class,'cloneMeeting']);add_action('admin_post_hmd_meeting_bulk_clone',[self::class,'bulkClone']);add_action('admin_post_hmd_meeting_bulk_delete',[self::class,'bulkDelete']);add_action('admin_enqueue_scripts',[self::class,'assets']);add_action('admin_post_hmd_meeting_regenerate_qr',[self::class, 'regenerateQr']);}
  public static function menu():void{add_submenu_page('hmd-dashboard','Reuniones','Reuniones','manage_options','hmd-meetings',[self::class,'render']);}
  public static function assets(string $hook):void{if(strpos($hook,'hmd-meetings')!==false||sanitize_key($_GET['page']??'')==='hmd-meetings')wp_enqueue_media();}
  public static function render():void{if(!current_user_can('manage_options'))return;$action=sanitize_key($_GET['action']??'');if($action==='clone'){self::cloneWizard(MeetingRepository::find(absint($_GET['id']??0)));return;}if(in_array($action,['new','edit'],true)){self::form($action==='edit'?MeetingRepository::find(absint($_GET['id']??0)):null);return;}$rows=MeetingRepository::all();$rooms=[];foreach((new \HMD\Modules\Rooms\RoomRepository())->getAll() as $x)$rooms[(int)$x['id']]=$x['name'];$displays=[];foreach((new \HMD\Modules\Displays\DisplayRepository())->getAll() as $x)$displays[(int)$x['id']]=$x['name'];$templates=[];foreach(\HMD\Modules\Templates\TemplateService::all() as $x)$templates[(string)$x['id']]=$x['name'];echo'<div class="wrap hmd-admin-ui"><div class="hmd-page-title"><div><span class="hmd-ui-eyebrow">HMDisplay</span><h1>Reuniones</h1><p>Programación activa y asignaciones de salas y pantallas.</p></div><a class="button button-primary" href="?page=hmd-meetings&action=new">+ Nueva reunión</a></div>';self::notice();echo'<form id="hmd-meeting-bulk-form" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="hmd_meeting_bulk_delete">';wp_nonce_field('hmd_meeting_bulk_delete');echo'<div class="hmd-meeting-bulkbar"><label><input type="checkbox" id="hmd-meeting-select-all"> Seleccionar todas</label><div><span id="hmd-meeting-selected-count">0 seleccionadas</span><button id="hmd-meeting-bulk-delete" class="button" type="submit" disabled>Eliminar seleccionadas</button></div></div><div class="hmd-admin-table"><table class="widefat striped"><thead><tr><th class="check-column"><input type="checkbox" id="hmd-meeting-select-all-head" aria-label="Seleccionar todas"></th><th>Reunión</th><th>Empresa</th><th>Horario</th><th>Salas</th><th>Displays</th><th>Template</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';foreach($rows as $r){$del=wp_nonce_url(admin_url('admin-post.php?action=hmd_meeting_delete&id='.$r['id']),'hmd_meeting_delete_'.$r['id']);echo'<tr><td class="check-column"><input class="hmd-meeting-select" type="checkbox" name="meeting_ids[]" value="'.(int)$r['id'].'" aria-label="Seleccionar '.esc_attr($r['name']).'"></td><td><strong>'.esc_html($r['name']).'</strong></td><td>'.esc_html($r['company']?:'—').'</td><td>'.esc_html(substr($r['starts_at'],0,16)).'<br><small>hasta '.esc_html(substr($r['ends_at'],0,16)).'</small></td><td>'.esc_html(($rn=MeetingRepository::roomNames((int)$r['id']))?implode(', ',$rn):'—').'</td><td>'.esc_html(($dn=MeetingRepository::displayNames((int)$r['id']))?implode(', ',$dn):'—').'</td><td>'.esc_html($templates[(string)$r['template_id']]??'—').'</td><td><span class="hmd-pill '.(($r['status']??'')==='active'?'is-active':'').'">'.esc_html($r['status']).'</span></td><td><div class="hmd-row-actions"><a href="?page=hmd-meetings&action=edit&id='.(int)$r['id'].'">Editar</a><a href="?page=hmd-meetings&action=clone&id='.(int)$r['id'].'">Duplicar</a><a class="delete" href="'.esc_url($del).'">Eliminar</a></div></td></tr>';}echo'</tbody></table></div></form><script>(function(){const form=document.getElementById("hmd-meeting-bulk-form"),boxes=[...document.querySelectorAll(".hmd-meeting-select")],all=document.getElementById("hmd-meeting-select-all"),head=document.getElementById("hmd-meeting-select-all-head"),count=document.getElementById("hmd-meeting-selected-count"),del=document.getElementById("hmd-meeting-bulk-delete");function sync(){const n=boxes.filter(x=>x.checked).length;count.textContent=n+" seleccionada"+(n===1?"":"s");del.disabled=!n;[all,head].forEach(x=>{if(!x)return;x.checked=n>0&&n===boxes.length;x.indeterminate=n>0&&n<boxes.length})}function setAll(v){boxes.forEach(x=>x.checked=v);sync()}all?.addEventListener("change",()=>setAll(all.checked));head?.addEventListener("change",()=>setAll(head.checked));boxes.forEach(x=>x.addEventListener("change",sync));form?.addEventListener("submit",e=>{const n=boxes.filter(x=>x.checked).length;if(!n||!confirm("¿Eliminar definitivamente "+n+" reunión"+(n===1?"":"es")+" seleccionada"+(n===1?"":"s")+"?"))e.preventDefault()});sync()})();</script></div>';}
@@ -70,12 +71,92 @@ final class MeetingAdmin {
  echo'<section class="hmd-editor-card"><div class="hmd-editor-card-head"><span>05</span><div><h2>Presentación</h2><p>Elige el Template y el estado de la reunión.</p></div></div><div class="hmd-editor-stack"><label><span>Template</span><select name="template_id" required><option value="">Seleccionar Template</option>';
  foreach($templates as $x)echo'<option value="'.esc_attr($x['id']).'"'.selected((string)$r['template_id'],(string)$x['id'],false).'>'.esc_html($x['name']).'</option>';
  echo'</select></label><label><span>Estado</span><select name="status"><option value="active"'.selected($r['status'],'active',false).'>Activa</option><option value="archived"'.selected($r['status'],'archived',false).'>Archivada</option></select></label><button class="button button-primary button-hero" type="submit">Guardar reunión</button><a class="button hmd-cancel-button" href="?page=hmd-meetings">Cancelar</a></div></section>';
+ $qr = null;
+
+if ($r['id']) {
+    $service = new MeetingService();
+    $qr = $service->getSmartQR((int)$r['id']);
+}
+
+echo '<section class="hmd-editor-card">';
+echo '<div class="hmd-editor-card-head">';
+echo '<span>06</span>';
+echo '<div>';
+echo '<h2>Smart QR</h2>';
+echo '<p>Acceso dinámico a la reunión.</p>';
+echo '</div>';
+echo '</div>';
+
+echo '<div class="hmd-editor-stack">';
+
+if($qr){
+
+    echo '<label><span>Estado</span>';
+    echo '<strong style="color:green;">Activo</strong>';
+    echo '</label>';
+
+    echo '<label><span>Token</span>';
+    echo '<input readonly value="'.esc_attr($qr->token).'">';
+    echo '</label>';
+
+    $url = home_url('/smartqr/'.$qr->token);
+
+    echo '<label><span>URL pública</span>';
+    echo '<input readonly value="'.esc_attr($url).'">';
+    echo '</label>';
+
+    echo '<p>';
+
+    echo '<a class="button" target="_blank" href="'.esc_url($url).'">Abrir</a> ';
+
+    echo '<a class="button" href="'.
+        esc_url(
+            wp_nonce_url(
+                admin_url(
+                    'admin-post.php?action=hmd_meeting_regenerate_qr&id='.(int)$r['id']
+                ),
+                'hmd_meeting_regenerate_qr_'.$r['id']
+            )
+        ).
+    '">Regenerar QR</a>';
+
+    echo '</p>';
+
+}else{
+
+    echo '<p>El Smart QR se generará automáticamente al guardar esta reunión.</p>';
+
+}
+
+echo '<label>';
+echo '<span>Privacidad</span>';
+
+echo '<select name="privacy_level">';
+
+echo '<option value="public">Público</option>';
+echo '<option value="company">Empresa</option>';
+echo '<option value="private">Privado</option>';
+echo '<option value="vip">VIP</option>';
+
+echo '</select>';
+
+echo '</label>';
+
+echo '</div>';
+
+echo '</section>';
  echo'</aside></div></form>';
  echo'<script>jQuery(function($){$("#hmd-company-logo-select").on("click",function(){const f=wp.media({title:"Seleccionar logo de empresa",multiple:false,library:{type:"image"}});f.on("select",function(){const a=f.state().get("selection").first().toJSON();$("#hmd-company-logo-id").val(a.id);$("#hmd-company-logo-preview").html("<img src=\""+a.url+"\" alt=\"\">")});f.open()});$("#hmd-company-logo-clear").on("click",function(){$("#hmd-company-logo-id").val(0);$("#hmd-company-logo-preview").html("<span>Sin logo</span>")});const auto=$("#hmd-auto-assign-room"),rooms=$(".hmd-meeting-room"),displays=$(".hmd-meeting-display");function syncRooms(){if(!auto.prop("checked")){rooms.prop("disabled",false);return}const ids=new Set(displays.filter(":checked").map(function(){return String($(this).data("room-id")||0)}).get().filter(id=>id!=="0"));rooms.each(function(){$(this).prop("checked",ids.has(this.value)).prop("disabled",true)})}auto.on("change",syncRooms);displays.on("change",syncRooms);syncRooms()});</script></div>';
  }
  private static function timeSelect(string $prefix,string $hour,string $minute):void{echo'<select name="'.$prefix.'_hour" aria-label="Hora">';for($h=0;$h<24;$h++){$v=str_pad((string)$h,2,'0',STR_PAD_LEFT);echo'<option value="'.$v.'"'.selected($hour,$v,false).'>'.$v.'</option>';}echo'</select> : <select name="'.$prefix.'_minute" aria-label="Minutos">';for($m=0;$m<60;$m++){$v=str_pad((string)$m,2,'0',STR_PAD_LEFT);echo'<option value="'.$v.'"'.selected($minute,$v,false).'>'.$v.'</option>';}echo'</select>';}
- public static function save():void{if(!current_user_can('manage_options'))wp_die('No autorizado');check_admin_referer('hmd_meeting_save');$id=absint($_POST['id']??0);$name=sanitize_text_field(wp_unslash($_POST['name']??''));$roomIds=array_values(array_unique(array_filter(array_map('absint',(array)($_POST['room_ids']??[])))));$displayIds=array_values(array_unique(array_filter(array_map('absint',(array)($_POST['display_ids']??[])))));if(!empty($_POST['auto_assign_room'])){$roomIds=[];foreach((new \HMD\Modules\Displays\DisplayRepository())->getAll() as $display)if(in_array((int)$display['id'],$displayIds,true)&&!empty($display['room_id']))$roomIds[]=(int)$display['room_id'];$roomIds=array_values(array_unique($roomIds));}$room=(int)($roomIds[0]??0);$display=(int)($displayIds[0]??0);$start=self::composeDateTime('start');$end=self::composeDateTime('end');if($name==='')self::go('name_required');if($start===''||$end===''||$end<=$start)self::go('invalid_interval');if(!$roomIds)self::go('room_required');if(!$displayIds)self::go('display_required');foreach($roomIds as $rid){if(MeetingRepository::conflict($rid,$start,$end,$id))self::go('room_conflict');}foreach($displayIds as $did){if(MeetingRepository::displayConflict($did,$start,$end,$id))self::go('display_conflict');}$data=wp_unslash($_POST);$data['name']=$name;$data['room_id']=$room;$data['room_ids']=$roomIds;$data['display_id']=$display;$data['display_ids']=$displayIds;$data['starts_at']=$start;$data['ends_at']=$end;MeetingRepository::save($id,$data);self::go('saved');}
+ public static function save():void{if(!current_user_can('manage_options'))wp_die('No autorizado');check_admin_referer('hmd_meeting_save');$id=absint($_POST['id']??0);$name=sanitize_text_field(wp_unslash($_POST['name']??''));$roomIds=array_values(array_unique(array_filter(array_map('absint',(array)($_POST['room_ids']??[])))));$displayIds=array_values(array_unique(array_filter(array_map('absint',(array)($_POST['display_ids']??[])))));if(!empty($_POST['auto_assign_room'])){$roomIds=[];foreach((new \HMD\Modules\Displays\DisplayRepository())->getAll() as $display)if(in_array((int)$display['id'],$displayIds,true)&&!empty($display['room_id']))$roomIds[]=(int)$display['room_id'];$roomIds=array_values(array_unique($roomIds));}$room=(int)($roomIds[0]??0);$display=(int)($displayIds[0]??0);$start=self::composeDateTime('start');$end=self::composeDateTime('end');if($name==='')self::go('name_required');if($start===''||$end===''||$end<=$start)self::go('invalid_interval');if(!$roomIds)self::go('room_required');if(!$displayIds)self::go('display_required');foreach($roomIds as $rid){if(MeetingRepository::conflict($rid,$start,$end,$id))self::go('room_conflict');}foreach($displayIds as $did){if(MeetingRepository::displayConflict($did,$start,$end,$id))self::go('display_conflict');}$data=wp_unslash($_POST);$data['name']=$name;$data['room_id']=$room;$data['room_ids']=$roomIds;$data['display_id']=$display;$data['display_ids']=$displayIds;$data['starts_at']=$start;$data['ends_at']=$end;$meetingId = MeetingRepository::save($id,$data);
+
+$service = new MeetingService();
+$service->createSmartQR((int)$meetingId);
+
+self::go('saved');}
  private static function composeDateTime(string $prefix):string{$date=sanitize_text_field(wp_unslash($_POST[$prefix.'_date']??''));$h=sanitize_text_field(wp_unslash($_POST[$prefix.'_hour']??''));$m=sanitize_text_field(wp_unslash($_POST[$prefix.'_minute']??''));if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)||!preg_match('/^(?:[01]\d|2[0-3])$/',$h)||!preg_match('/^[0-5]\d$/',$m))return'';return$date.' '.$h.':'.$m.':00';}
  private static function go(string $n):void{wp_safe_redirect(admin_url('admin.php?page=hmd-meetings&hmd_notice='.$n));exit;}
+ public static function regenerateQr(): void{if (!current_user_can('manage_options')) {wp_die('No autorizado');}$id = absint($_GET['id'] ?? 0);check_admin_referer('hmd_meeting_regenerate_qr_'.$id);$service = new MeetingService();$service->regenerateSmartQR($id);wp_safe_redirect(admin_url('admin.php?page=hmd-meetings&action=edit&id='.$id.'&hmd_notice=saved'));exit;}
  public static function delete():void{if(!current_user_can('manage_options'))wp_die('No autorizado');$id=absint($_GET['id']??0);check_admin_referer('hmd_meeting_delete_'.$id);MeetingRepository::delete($id);wp_safe_redirect(admin_url('admin.php?page=hmd-meetings'));exit;}
 }
